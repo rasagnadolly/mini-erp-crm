@@ -4,7 +4,7 @@ import Login from "./pages/Login";
 import Layout from "./components/Layout";
 import Customers from "./pages/customers";
 import CustomerDetail from "./pages/customerDetail";
-import Products from "./pages/products";
+import Products from "./pages/Products";
 import Challans from "./pages/Challans";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
