@@ -1,11 +1,12 @@
 import { Router, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAuth, AuthRequest } from "../middleware/requireAuth";
+import { requireAuth, requireRole, AuthRequest } from "../middleware/requireAuth";
 
 const router = Router();
 const prisma = new PrismaClient();
 
 router.use(requireAuth);
+router.use(requireRole("ADMIN", "WAREHOUSE", "ACCOUNTS"));
 
 // CREATE product
 router.post("/", async (req: AuthRequest, res: Response) => {
@@ -75,11 +76,11 @@ router.get("/:id", async (req: AuthRequest, res: Response) => {
 
 // UPDATE product
 router.put("/:id", async (req: AuthRequest, res: Response) => {
-  const { name, category, unitPrice, minStock, location } = req.body;
+  const { name, category, unitPrice, currentStock, minStock, location } = req.body;
   try {
     const product = await prisma.product.update({
       where: { id: req.params.id },
-      data: { name, category, unitPrice, minStock, location },
+      data: { name, category, unitPrice, currentStock, minStock, location },
     });
     res.json(product);
   } catch (err) {

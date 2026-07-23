@@ -1,11 +1,12 @@
 import { Router, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAuth, AuthRequest } from "../middleware/requireAuth";
+import { requireAuth, requireRole, AuthRequest } from "../middleware/requireAuth";
 
 const router = Router();
 const prisma = new PrismaClient();
 
 router.use(requireAuth);
+router.use(requireRole("ADMIN", "SALES", "ACCOUNTS"));
 
 // CREATE customer
 router.post("/", async (req: AuthRequest, res: Response) => {

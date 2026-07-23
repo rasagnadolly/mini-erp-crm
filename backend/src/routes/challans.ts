@@ -1,11 +1,12 @@
 import { Router, Response } from "express";
 import { PrismaClient } from "@prisma/client";
-import { requireAuth, AuthRequest } from "../middleware/requireAuth";
+import { requireAuth, requireRole, AuthRequest } from "../middleware/requireAuth";
 
 const router = Router();
 const prisma = new PrismaClient();
 
 router.use(requireAuth);
+router.use(requireRole("ADMIN", "SALES", "ACCOUNTS"));
 
 function generateChallanNumber(): string {
   const date = new Date();
@@ -16,20 +17,23 @@ function generateChallanNumber(): string {
   return `CH-${y}${m}${d}-${rand}`;
 }
 
-// CREATE challan (as Draft)
+// CREATE challan (Draft or Confirmed)
 router.post("/", async (req: AuthRequest, res: Response) => {
-  const { customerId, items } = req.body; // items: [{ productId, quantity }]
+  const { customerId, items, status = "DRAFT" } = req.body;
   const userId = req.user!.userId;
 
   if (!customerId || !Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ error: "customerId and a non-empty items array are required" });
   }
 
+  if (!["DRAFT", "CONFIRMED"].includes(status)) {
+    return res.status(400).json({ error: "status must be DRAFT or CONFIRMED" });
+  }
+
   try {
     const customer = await prisma.customer.findUnique({ where: { id: customerId } });
     if (!customer) return res.status(404).json({ error: "Customer not found" });
 
-    // Fetch product snapshots
     const productIds = items.map((i: any) => i.productId);
     const products = await prisma.product.findMany({ where: { id: { in: productIds } } });
 
@@ -37,33 +41,69 @@ router.post("/", async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: "One or more products not found" });
     }
 
-    const totalQuantity = items.reduce((sum: number, i: any) => sum + i.quantity, 0);
+    const totalQuantity = items.reduce((sum: number, i: any) => sum + Number(i.quantity), 0);
     const challanNumber = generateChallanNumber();
 
-    const challan = await prisma.challan.create({
-      data: {
-        challanNumber,
-        customerId,
-        totalQuantity,
-        status: "DRAFT",
-        createdById: userId,
-        items: {
-          create: items.map((i: any) => {
-            const product = products.find((p) => p.id === i.productId)!;
-            return {
-              productId: i.productId,
-              productNameSnapshot: product.name,
-              unitPriceSnapshot: product.unitPrice,
-              quantity: i.quantity,
-            };
-          }),
+    const challan = await prisma.$transaction(async (tx) => {
+      if (status === "CONFIRMED") {
+        for (const item of items) {
+          const product = await tx.product.findUnique({ where: { id: item.productId } });
+          if (!product) throw new Error("PRODUCT_NOT_FOUND");
+          if (product.currentStock < Number(item.quantity)) {
+            throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
+          }
+        }
+
+        for (const item of items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { currentStock: { decrement: Number(item.quantity) } },
+          });
+
+          await tx.stockMovement.create({
+            data: {
+              productId: item.productId,
+              quantity: Number(item.quantity),
+              movementType: "OUT",
+              reason: `Challan ${challanNumber} confirmed`,
+              createdById: userId,
+            },
+          });
+        }
+      }
+
+      return tx.challan.create({
+        data: {
+          challanNumber,
+          customerId,
+          totalQuantity,
+          status,
+          createdById: userId,
+          items: {
+            create: items.map((i: any) => {
+              const product = products.find((p) => p.id === i.productId)!;
+              return {
+                productId: i.productId,
+                productNameSnapshot: product.name,
+                unitPriceSnapshot: product.unitPrice,
+                quantity: Number(i.quantity),
+              };
+            }),
+          },
         },
-      },
-      include: { items: true, customer: true },
+        include: { items: true, customer: true },
+      });
     });
 
     res.status(201).json(challan);
-  } catch (err) {
+  } catch (err: any) {
+    if (err.message?.startsWith("INSUFFICIENT_STOCK")) {
+      const productName = err.message.split(":")[1];
+      return res.status(400).json({ error: `Insufficient stock for product: ${productName}` });
+    }
+    if (err.message === "PRODUCT_NOT_FOUND") {
+      return res.status(404).json({ error: "Product not found" });
+    }
     res.status(400).json({ error: "Failed to create challan", details: String(err) });
   }
 });
