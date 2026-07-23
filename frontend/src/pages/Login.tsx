@@ -29,9 +29,9 @@ export default function Login() {
       <div className="login-scene">
         <div className="login-panel">
           <div className="logo-box">
-            <div className="brand-mark">A</div>
+            <div className="brand-mark">R</div>
             <div>
-              <div className="brand-name">ApexERP</div>
+              <div className="brand-name">Rsales</div>
               <div className="brand-tag">Distribution Portal</div>
             </div>
           </div>

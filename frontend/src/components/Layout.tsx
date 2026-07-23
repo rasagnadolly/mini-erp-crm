@@ -21,43 +21,73 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="app-sidebar">
         <div className="sidebar-brand">
-          <div className="sidebar-icon">A</div>
-          <span className="sidebar-title">ApexERP</span>
+          <div className="sidebar-icon">R</div>
+          <div>
+            <div className="sidebar-title">Rsales</div>
+            <div className="sidebar-tag">Distribution Portal</div>
+          </div>
         </div>
 
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+        <nav style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               style={({ isActive }) => ({
-                display: "flex", alignItems: "center", gap: 10,
-                padding: "10px 12px", borderRadius: 8,
-                color: isActive ? "var(--text-primary)" : "var(--text-secondary)",
-                background: isActive ? "var(--bg-elevated)" : "transparent",
-                textDecoration: "none", fontSize: 14, fontWeight: 500,
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "14px 16px",
+                borderRadius: 16,
+                color: isActive ? "#fff" : "rgba(255,255,255,0.82)",
+                background: isActive ? "rgba(255,255,255,0.12)" : "transparent",
+                textDecoration: "none",
+                fontSize: 15,
+                fontWeight: 600,
               })}
             >
-              <span style={{ fontSize: 13, opacity: 0.7 }}>{item.icon}</span>
+              <span style={{ fontSize: 16, opacity: 0.9 }}>{item.icon}</span>
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div style={{ borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 }}>
-          <div style={{ padding: "0 8px", marginBottom: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{user?.name}</div>
-            <div className="pill pill-active" style={{ marginTop: 6 }}>{user?.role}</div>
+        <div className="sidebar-footer">
+          <div>
+            <div className="sidebar-user">{user?.name}</div>
+            <div className="sidebar-user-role">{user?.role}</div>
           </div>
-          <button onClick={handleLogout} className="btn-ghost" style={{ width: "100%" }}>
-            Log Out
+          <button onClick={handleLogout} className="btn-ghost" style={{ width: "100%", marginTop: 16 }}>
+            Logout
           </button>
         </div>
       </aside>
 
-      <main className="app-main">
-        <Outlet />
-      </main>
+      <div className="app-main-wrapper">
+        <header className="app-header">
+          <div className="app-header-left">
+            <button className="menu-button" aria-label="Toggle menu">☰</button>
+            <div>
+              <div className="app-header-title">Wholesale Operations & Inventory Hub</div>
+              <div className="app-header-subtitle">Streamline customer, product, and challan management</div>
+            </div>
+          </div>
+          <div className="app-header-right">
+            <div className="user-chip">
+              <span className="user-avatar">{user?.name?.charAt(0)}</span>
+              <div>
+                <div style={{ fontWeight: 700 }}>{user?.name}</div>
+                <div className="user-role-label">ADMIN Access</div>
+              </div>
+            </div>
+            <button className="btn-outline" onClick={handleLogout}>Logout</button>
+          </div>
+        </header>
+
+        <main className="app-main">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

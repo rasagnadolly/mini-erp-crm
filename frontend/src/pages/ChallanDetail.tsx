@@ -90,7 +90,7 @@ export default function ChallanDetail() {
       <div className="panel receipt-card">
         <div className="receipt-header">
           <div>
-            <div className="receipt-brand">APEX DISTRIBUTION ERP</div>
+            <div className="receipt-brand">Rsales</div>
             <div className="receipt-brand-meta">
               Wholesale Logistics & Fulfillment Hub
               <span>GSTIN: 27AAAAA1234A1Z0</span>

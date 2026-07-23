@@ -1,8 +1,15 @@
 ﻿# Mini ERP + CRM Operations Portal
 
-A modern ERP/CRM system for a wholesale and distribution business, covering customers, products, inventory, sales challans, and role-based operations for Sales, Warehouse, Accounts, and Admin teams.
+A polished Mini ERP & CRM portal built for wholesale distribution businesses. This project combines a React + TypeScript frontend with a Node.js + Express backend, PostgreSQL database, Prisma ORM, and JWT-based authentication.
 
-The project combines a polished React frontend with a TypeScript/Express backend and Prisma/PostgreSQL data layer, and now includes a futuristic 3D glassmorphism-inspired UI experience with animated login, dashboard, customer, and challan screens.
+## Key Features
+
+- Role-based access control for Admin, Sales, Warehouse, and Accounts users.
+- Customer CRM with search, filters, and follow-up notes.
+- Product catalog with stock tracking and low-stock alerts.
+- Sales challan workflow with draft, confirm, and cancel states.
+- Immutable stock movement audit log for every inventory change.
+- Modern admin dashboard UI with responsive sidebar navigation.
 
 ## Tech Stack
 
@@ -10,211 +17,166 @@ The project combines a polished React frontend with a TypeScript/Express backend
 
 - Node.js + TypeScript
 - Express.js
-- PostgreSQL (hosted on [Neon](https://neon.tech))
-- Prisma ORM (v5.22.0)
+- Prisma ORM
+- PostgreSQL
 - JWT authentication
-- bcrypt/Node crypto for password hashing
 
 **Frontend**
 
-- React + TypeScript (Vite)
+- React + TypeScript
+- Vite
 - React Router
 - Axios
-- Modern glassmorphism + neon-inspired UI styling
-
-**Deployment**
-- Backend: Render
-- Frontend: Vercel
-- Database: Neon (PostgreSQL)
-
----
-
-## Core Modules
-
-- Authentication and role-based access for Admin, Sales, Warehouse, and Accounts
-- Customer CRM with add/edit/search/detail/follow-up note support
-- Product and inventory management with stock movement logging
-- Sales challan workflow with draft/confirmed/cancelled status and stock impact rules
-- Modern login and dashboard experience with a futuristic UI
 
 ## Project Structure
 
 ```
 mini-erp-crm/
 ├── backend/
+│   ├── package.json
+│   ├── tsconfig.json
 │   ├── prisma/
-│   │   ├── schema.prisma      # Database schema
-│   │   └── seed.ts            # Seeds 4 test users (one per role)
+│   │   ├── schema.prisma
+│   │   └── seed.ts
 │   ├── src/
-│   │   ├── routes/
-│   │   │   ├── auth.ts        # Login route
-│   │   │   ├── customers.ts   # Customer CRUD + follow-ups
-│   │   │   ├── products.ts    # Product CRUD + stock movements
-│   │   │   └── challans.ts    # Sales challan draft/confirm/cancel
+│   │   ├── index.ts
 │   │   ├── middleware/
-│   │   │   └── requireAuth.ts # JWT verification + role guard
-│   │   └── index.ts           # Express app entry point
-│   └── .env                   # Environment variables (not committed)
+│   │   │   └── requireAuth.ts
+│   │   └── routes/
+│   │       ├── auth.ts
+│   │       ├── customers.ts
+│   │       ├── products.ts
+│   │       └── challans.ts
+│   └── .env
 └── frontend/
+    ├── package.json
+    ├── tsconfig.json
+    ├── vite.config.ts
+    ├── index.html
     ├── src/
-    │   ├── api/client.ts       # Axios instance with auth interceptor
-    │   ├── context/AuthContext.tsx
-    │   ├── components/Layout.tsx
+    │   ├── App.tsx
+    │   ├── main.tsx
+    │   ├── index.css
+    │   ├── api/
+    │   │   ├── client.ts
+    │   │   ├── customers.ts
+    │   │   ├── products.ts
+    │   │   └── challans.ts
+    │   ├── components/
+    │   │   └── Layout.tsx
+    │   ├── context/
+    │   │   └── AuthContext.tsx
     │   └── pages/
     │       ├── Login.tsx
-    │       └── ...             # Customers, Products, Challans (in progress)
+    │       ├── Customers.tsx
+    │       ├── customerDetail.tsx
+    │       ├── Products.tsx
+    │       ├── Challans.tsx
+    │       └── ChallanDetail.tsx
     └── .env
 ```
 
----
+## Local Setup
 
-## Live Deployment
+### 1. Clone repository
 
-- **Live Frontend:** https://mini-erp-crm-eight.vercel.app
-- **Live Backend API:** https://mini-erp-crm-rv47.onrender.com
-- **GitHub Repository:** https://github.com/rasagnadolly/mini-erp-crm
-
-> Note: The backend is hosted on Render's free tier, which spins down after periods of inactivity. The first request after idle time may take 30–60 seconds to respond while the server wakes up.
-
-## Setup Instructions (Local Development)
-
-### Prerequisites
-- Node.js (v18+)
-- A free [Neon](https://neon.tech) PostgreSQL database (or any PostgreSQL instance)
-
-### 1. Clone the repository
 ```bash
 git clone <your-repo-url>
 cd mini-erp-crm
 ```
 
 ### 2. Backend setup
+
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file in `backend/`:
-```
+Create `backend/.env`:
+
+```env
 DATABASE_URL="postgresql://<user>:<password>@<host>/<db>?sslmode=require"
-JWT_SECRET="your-random-secret-string"
+JWT_SECRET="your-secret"
 PORT=4000
 ```
 
-Push the schema and seed test users:
+Run Prisma and seed example users:
+
 ```bash
 npx prisma generate
 npx prisma db push
 npm run seed
 ```
 
-Start the backend:
+Start backend server:
+
 ```bash
 npm run dev
 ```
-Backend runs on `http://localhost:4000`.
 
 ### 3. Frontend setup
+
 ```bash
 cd ../frontend
 npm install
 ```
 
-Create a `.env` file in `frontend/`:
-```
+Create `frontend/.env`:
+
+```env
 VITE_API_URL=http://localhost:4000
 ```
 
-Start the frontend:
+Start frontend:
+
 ```bash
 npm run dev
 ```
-Frontend runs on `http://localhost:5173`.
 
----
+## Demo Credentials
 
-## Test Login Credentials
-
-All seeded users share the password: **`password123`**
-
-| Role      | Email                  |
-|-----------|-------------------------|
-| Admin     | admin@erp.com           |
-| Sales     | sales@erp.com           |
-| Warehouse | warehouse@erp.com       |
-| Accounts  | accounts@erp.com        |
-
----
+| Role | Email | Password |
+|------|------------------|-------------|
+| Admin | admin@erp.com | password123 |
+| Sales | sales@erp.com | password123 |
+| Warehouse | warehouse@erp.com | password123 |
+| Accounts | accounts@erp.com | password123 |
 
 ## API Overview
 
-All endpoints (except `/auth/login`) require a `Bearer` JWT token in the `Authorization` header, obtained by logging in.
-
-### Auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/login` | Log in with email + password, returns JWT + user |
+### Authentication
+- `POST /auth/login` — Log in and receive a JWT token.
 
 ### Customers
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/customers` | Create a customer |
-| GET | `/customers` | List customers (supports `search`, `status`, `page`, `limit`) |
-| GET | `/customers/:id` | Get customer detail (includes follow-up notes) |
-| PUT | `/customers/:id` | Update a customer |
-| POST | `/customers/:id/followup` | Add a follow-up note |
+- `GET /customers` — List customers.
+- `GET /customers/:id` — Get customer detail.
+- `POST /customers` — Create customer.
+- `PUT /customers/:id` — Update customer.
+- `POST /customers/:id/followup` — Add follow-up note.
 
 ### Products
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/products` | Create a product |
-| GET | `/products` | List products (supports `search`, `lowStock`, `page`, `limit`) |
-| GET | `/products/:id` | Get product detail |
-| PUT | `/products/:id` | Update a product |
-| POST | `/products/:id/stock-movement` | Log a stock IN/OUT movement (atomic, blocks negative stock) |
+- `GET /products` — List products.
+- `GET /products/:id` — Get product detail.
+- `POST /products` — Create product.
+- `PUT /products/:id` — Update product.
+- `POST /products/:id/stock-movement` — Log stock IN/OUT movement.
 
 ### Challans
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/challans` | Create a draft or confirmed challan (stores product name/price snapshot) |
-| GET | `/challans` | List challans (supports `status`, `page`, `limit`) |
-| GET | `/challans/:id` | Get challan detail |
-| PUT | `/challans/:id/confirm` | Confirm a draft challan — atomically reduces stock, rejects if insufficient |
-| PUT | `/challans/:id/cancel` | Cancel a challan — restores stock if it was confirmed |
+- `GET /challans` — List challans.
+- `GET /challans/:id` — Get challan detail.
+- `POST /challans` — Create challan draft or confirm.
+- `PUT /challans/:id/confirm` — Confirm challan.
+- `PUT /challans/:id/cancel` — Cancel challan.
 
-A Postman collection covering all endpoints is included in the repository (`postman_collection.json`).
+## Notes
 
----
+- The app uses Prisma with PostgreSQL.
+- Backend auth uses JWT and role-based access control.
+- Challans store snapshot product details for auditability.
+- Confirmed challans affect stock; cancelled confirmed challans restore stock.
 
-## Architecture Notes
+## Deployment
 
-- **Authentication**: Stateless JWT-based auth. Tokens are signed with a server-side secret and include the user's `role`, which is checked by middleware on protected routes.
-- **Stock integrity**: Every stock-affecting operation (manual stock movement, challan confirm, challan cancel) runs inside a Prisma database transaction. Stock is re-checked at the moment of confirmation, never assumed from a prior read, to prevent negative stock or race conditions.
-- **Product snapshots**: Challan line items store the product's name and price *at the time the challan was created* (`productNameSnapshot`, `unitPriceSnapshot`), separate from the live `Product` record. This preserves historical accuracy on old challans even if a product's price or name changes later.
-- **Password hashing**: Passwords are hashed using Node's built-in `crypto.scryptSync` with a per-user random salt, verified using constant-time comparison (`timingSafeEqual`) to avoid timing attacks.
-
----
-
-## Deployment Notes
-
-- Frontend is ready for Vercel deployment.
-- Backend is ready for Render deployment.
-- Environment variables should be configured for both services.
-- The app uses a PostgreSQL database via Prisma and expects a valid `DATABASE_URL`.
-
-## Known Limitations / Incomplete Parts
-
-- Dashboard analytics and charts are still minimal.
-- PDF invoice export is not implemented yet.
-- Product image upload to AWS S3 is not implemented yet.
-- No automated test suite is included yet.
-- Docker setup is not included yet.
-- Backend is on Render's free tier and may cold-start after inactivity.
-
----
-
-## Assumptions Made
-
-- Challan numbers are auto-generated using a date + random-suffix format (`CH-YYYYMMDD-XXXX`) rather than a strictly sequential counter, to avoid race conditions under concurrent challan creation without additional locking.
-- "Confirmed" challans that are later cancelled restore stock; draft challans that are cancelled do not affect stock (since stock was never deducted for them).
-- All monetary values are stored as `Decimal` in the database to avoid floating-point rounding errors.
+- Frontend is ready for Vercel.
+- Backend is ready for Render.
+- Ensure environment variables are configured before deploying.
