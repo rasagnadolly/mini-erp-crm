@@ -1,6 +1,8 @@
 ﻿# Mini ERP + CRM Operations Portal
 
-A small ERP/CRM system for a wholesale/distribution company, covering customers, products/inventory, and sales challans, built with role-based access for Sales, Warehouse, Accounts, and Admin teams.
+A modern ERP/CRM system for a wholesale and distribution business, covering customers, products, inventory, sales challans, and role-based operations for Sales, Warehouse, Accounts, and Admin teams.
+
+The project combines a polished React frontend with a TypeScript/Express backend and Prisma/PostgreSQL data layer, and now includes a futuristic glassmorphism-inspired UI for a more premium product experience.
 
 ## Tech Stack
 
@@ -18,6 +20,7 @@ A small ERP/CRM system for a wholesale/distribution company, covering customers,
 - React + TypeScript (Vite)
 - React Router
 - Axios
+- Modern glassmorphism + neon-inspired UI styling
 
 **Deployment**
 - Backend: Render
@@ -25,6 +28,14 @@ A small ERP/CRM system for a wholesale/distribution company, covering customers,
 - Database: Neon (PostgreSQL)
 
 ---
+
+## Core Modules
+
+- Authentication and role-based access for Admin, Sales, Warehouse, and Accounts
+- Customer CRM with add/edit/search/detail/follow-up note support
+- Product and inventory management with stock movement logging
+- Sales challan workflow with draft/confirmed/cancelled status and stock impact rules
+- Modern login and dashboard experience with a futuristic UI
 
 ## Project Structure
 
@@ -165,7 +176,7 @@ All endpoints (except `/auth/login`) require a `Bearer` JWT token in the `Author
 ### Challans
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/challans` | Create a draft challan (stores product name/price snapshot) |
+| POST | `/challans` | Create a draft or confirmed challan (stores product name/price snapshot) |
 | GET | `/challans` | List challans (supports `status`, `page`, `limit`) |
 | GET | `/challans/:id` | Get challan detail |
 | PUT | `/challans/:id/confirm` | Confirm a draft challan — atomically reduces stock, rejects if insufficient |
@@ -184,14 +195,21 @@ A Postman collection covering all endpoints is included in the repository (`post
 
 ---
 
+## Deployment Notes
+
+- Frontend is ready for Vercel deployment.
+- Backend is ready for Render deployment.
+- Environment variables should be configured for both services.
+- The app uses a PostgreSQL database via Prisma and expects a valid `DATABASE_URL`.
+
 ## Known Limitations / Incomplete Parts
 
-- The Dashboard page is a simple landing page after login (welcome message only) and does not currently show summary statistics or charts.
-- PDF invoice export not implemented (listed as a bonus feature).
-- Product image upload to AWS S3 not implemented (listed as a bonus feature).
-- No automated test suite (manual API testing was performed via PowerShell and browser testing during development).
-- Docker setup not included.
-- Backend is on Render's free tier and will cold-start after inactivity (see note above).
+- Dashboard analytics and charts are still minimal.
+- PDF invoice export is not implemented yet.
+- Product image upload to AWS S3 is not implemented yet.
+- No automated test suite is included yet.
+- Docker setup is not included yet.
+- Backend is on Render's free tier and may cold-start after inactivity.
 
 ---
 
