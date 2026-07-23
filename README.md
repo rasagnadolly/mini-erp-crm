@@ -2,7 +2,7 @@
 
 A modern ERP/CRM system for a wholesale and distribution business, covering customers, products, inventory, sales challans, and role-based operations for Sales, Warehouse, Accounts, and Admin teams.
 
-The project combines a polished React frontend with a TypeScript/Express backend and Prisma/PostgreSQL data layer, and now includes a futuristic glassmorphism-inspired UI for a more premium product experience.
+The project combines a polished React frontend with a TypeScript/Express backend and Prisma/PostgreSQL data layer, and now includes a futuristic 3D glassmorphism-inspired UI experience with animated login, dashboard, customer, and challan screens.
 
 ## Tech Stack
 
