@@ -8,6 +8,7 @@ export default function CustomerDetail() {
   const [customer, setCustomer] = useState<(Customer & { notes: Note[] }) | null>(null);
   const [noteText, setNoteText] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
 
   async function load() {
     if (!id) return;
@@ -41,7 +42,13 @@ export default function CustomerDetail() {
             <h1 style={{ fontSize: 22 }}>{customer.name}</h1>
             {customer.businessName && <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>{customer.businessName}</p>}
           </div>
-          <span className={`pill pill-${customer.status.toLowerCase()}`}>{customer.status}</span>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+  <div>
+    <h1 style={{ fontSize: 22 }}>{customer.name}</h1>
+    {customer.businessName && <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>{customer.businessName}</p>}
+  </div>
+  <span className={`pill pill-${customer.status.toLowerCase()}`}>{customer.status}</span>
+</div>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 20 }}>

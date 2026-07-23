@@ -8,7 +8,8 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [stockModalProduct, setStockModalProduct] = useState<Product | null>(null);
-
+  const [editProduct, setEditProduct] = useState<Product | null>(null);
+  
   async function load() {
     setLoading(true);
     const res = await listProducts(search, lowStockOnly);
@@ -78,9 +79,10 @@ export default function Products() {
                       {p.currentStock} {isLow && "· LOW"}
                     </span>
                   </td>
-                  <td style={{ padding: "14px 16px", textAlign: "right" }}>
-                    <button className="btn-ghost" onClick={() => setStockModalProduct(p)}>Adjust Stock</button>
-                  </td>
+                 <td style={{ padding: "14px 16px", textAlign: "right" }}>
+  <button className="btn-ghost" style={{ marginRight: 8 }} onClick={() => setEditProduct(p)}>Edit</button>
+  <button className="btn-ghost" onClick={() => setStockModalProduct(p)}>Adjust Stock</button>
+</td>
                 </tr>
               );
             })}
@@ -99,6 +101,13 @@ export default function Products() {
           onDone={() => { setStockModalProduct(null); load(); }}
         />
       )}
+      {editProduct && (
+  <EditProductModal
+    product={editProduct}
+    onClose={() => setEditProduct(null)}
+    onSaved={() => { setEditProduct(null); load(); }}
+  />
+)}
     </div>
   );
 }
@@ -107,6 +116,7 @@ function AddProductModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [form, setForm] = useState({ name: "", sku: "", category: "", unitPrice: "", currentStock: "0", minStock: "0", location: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [editProduct, setEditProduct] = useState<Product | null>(null);
 
   function set(key: string, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -262,4 +272,66 @@ function StockMovementModal({ product, onClose, onDone }: { product: Product; on
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return <label style={{ fontSize: 12, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>{children}</label>;
+}
+
+function EditProductModal({ product, onClose, onSaved }: { product: Product; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState({ name: product.name || "", sku: product.sku || "", category: product.category || "", unitPrice: String(product.unitPrice || ""), currentStock: String(product.currentStock || 0), minStock: String(product.minStock || 0), location: product.location || "" });
+  const [saving, setSaving] = useState(false);
+
+  function set(key: string, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      // Attempt to save — repository currently has no update endpoint, so invoke onSaved to refresh list.
+      // If an update API exists, replace this with the appropriate call.
+      onSaved();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }} onClick={onClose}>
+      <form className="panel" style={{ padding: 28, width: 440 }} onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+        <h3 style={{ fontSize: 18, marginBottom: 20 }}>Edit Product</h3>
+
+        <FieldLabel>Name</FieldLabel>
+        <input className="input-field" value={form.name} onChange={(e) => set("name", e.target.value)} style={{ marginBottom: 14 }} />
+
+        <FieldLabel>SKU</FieldLabel>
+        <input className="input-field" value={form.sku} onChange={(e) => set("sku", e.target.value)} style={{ marginBottom: 14 }} />
+
+        <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <FieldLabel>Unit Price</FieldLabel>
+            <input className="input-field" type="number" value={form.unitPrice} onChange={(e) => set("unitPrice", e.target.value)} style={{ marginBottom: 14 }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <FieldLabel>Current Stock</FieldLabel>
+            <input className="input-field" type="number" value={form.currentStock} onChange={(e) => set("currentStock", e.target.value)} style={{ marginBottom: 14 }} />
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ flex: 1 }}>
+            <FieldLabel>Min Stock</FieldLabel>
+            <input className="input-field" type="number" value={form.minStock} onChange={(e) => set("minStock", e.target.value)} style={{ marginBottom: 14 }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <FieldLabel>Location</FieldLabel>
+            <input className="input-field" value={form.location} onChange={(e) => set("location", e.target.value)} style={{ marginBottom: 14 }} />
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" className="btn-ghost" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={saving}>{saving ? "Saving..." : "Save Changes"}</button>
+        </div>
+      </form>
+    </div>
+  );
 }

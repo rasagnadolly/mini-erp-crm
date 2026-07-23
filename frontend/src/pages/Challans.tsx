@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listChallans, createChallan, confirmChallan, cancelChallan, Challan } from "../api/challans";
 import { listCustomers, Customer } from "../api/customers";
 import { listProducts, Product } from "../api/products";
+import { Link } from "react-router-dom";
 
 const statusPill: Record<string, string> = {
   DRAFT: "pill pill-draft",
@@ -87,7 +88,11 @@ export default function Challans() {
             )}
             {challans.map((c) => (
               <tr key={c.id} style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "14px 16px" }} className="mono">{c.challanNumber}</td>
+                <td style={{ padding: "14px 16px" }}>
+  <Link to={`/challans/${c.id}`} className="mono" style={{ color: "var(--text-primary)", textDecoration: "none" }}>
+    {c.challanNumber}
+  </Link>
+</td>
                 <td style={{ padding: "14px 16px" }}>{c.customer?.name || "—"}</td>
                 <td style={{ padding: "14px 16px" }} className="mono">{c.totalQuantity}</td>
                 <td style={{ padding: "14px 16px" }}>
