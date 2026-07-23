@@ -6,9 +6,9 @@ import Customers from "./pages/customers";
 import CustomerDetail from "./pages/customerDetail";
 import Products from "./pages/Products";
 import Challans from "./pages/Challans";
+import ChallanDetail from "./pages/ChallanDetail";
 import { useEffect, useState } from "react";
 import { getDashboardStats, DashboardStats } from "./api/dashboard";
-
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -105,8 +105,9 @@ export default function App() {
 <Route path="/customers/:id" element={<CustomerDetail />} />
             <Route path="/products" element={<Products />} />
           </Route>
-          <Route path="*" element={<Navigate to="/dashboard" />} />
           <Route path="/challans" element={<Challans />} />
+          <Route path="/challans/:id" element={<ChallanDetail />} />
+          <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
