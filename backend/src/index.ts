@@ -23,5 +23,5 @@ app.use("/products", productRoutes);
 app.use("/challans", challanRoutes);
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 4001;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
