@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: (import.meta as any).env.VITE_API_URL,
+  baseURL: (import.meta as any).env.VITE_API_URL || "https://mini-erp-crm-rv47.onrender.com",
 });
 
 api.interceptors.request.use((config) => {
