@@ -10,7 +10,12 @@ import challanRoutes from "./routes/challans";
 dotenv.config();
 
 const app = express();
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "https://mini-erp-crm-eight.vercel.app"
+  ]
+}));
 app.use(express.json());
 app.use("/auth", authRoutes);
 app.use("/customers", customerRoutes);
