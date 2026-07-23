@@ -18,10 +18,12 @@ function Dashboard() {
   const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getDashboardStats()
       .then(setStats)
+      .catch(() => setError("Unable to load dashboard data. Check your API connection."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -39,6 +41,7 @@ function Dashboard() {
       </div>
 
       {loading && <p style={{ color: "var(--text-secondary)" }}>Loading dashboard...</p>}
+      {error && <p style={{ color: "var(--danger)", marginTop: 16 }}>{error}</p>}
 
       {stats && (
         <>

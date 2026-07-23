@@ -15,13 +15,20 @@ export default function Challans() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
-    const res = await listChallans();
-    setChallans(res.data);
-    setLoading(false);
+    setLoadError("");
+    try {
+      const res = await listChallans();
+      setChallans(res.data);
+    } catch (err: any) {
+      setLoadError(err?.response?.data?.error || "Unable to load challans. Please refresh.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { load(); }, []);
@@ -62,9 +69,9 @@ export default function Challans() {
         <button className="btn-primary" onClick={() => setShowForm(true)}>+ New Challan</button>
       </div>
 
-      {actionError && (
+      {(actionError || loadError) && (
         <div className="panel" style={{ padding: 14, marginBottom: 16, borderColor: "var(--danger)" }}>
-          <p style={{ color: "var(--danger)", fontSize: 14 }}>{actionError}</p>
+          <p style={{ color: "var(--danger)", fontSize: 14 }}>{actionError || loadError}</p>
         </div>
       )}
 
