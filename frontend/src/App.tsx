@@ -102,11 +102,11 @@ export default function App() {
           <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/customers" element={<Customers />} />
-<Route path="/customers/:id" element={<CustomerDetail />} />
+            <Route path="/customers/:id" element={<CustomerDetail />} />
             <Route path="/products" element={<Products />} />
+            <Route path="/challans" element={<Challans />} />
+            <Route path="/challans/:id" element={<ChallanDetail />} />
           </Route>
-          <Route path="/challans" element={<Challans />} />
-          <Route path="/challans/:id" element={<ChallanDetail />} />
           <Route path="*" element={<Navigate to="/dashboard" />} />
         </Routes>
       </BrowserRouter>

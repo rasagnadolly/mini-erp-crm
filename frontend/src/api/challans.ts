@@ -12,10 +12,11 @@ export interface Challan {
   id: string;
   challanNumber: string;
   customerId: string;
-  customer?: { id: string; name: string; mobile: string };
+  customer?: { id: string; name: string; mobile: string; businessName?: string; address?: string; email?: string };
   totalQuantity: number;
   status: "DRAFT" | "CONFIRMED" | "CANCELLED";
   createdAt: string;
+  createdBy?: { id: string; name: string };
   items: ChallanItem[];
 }
 
