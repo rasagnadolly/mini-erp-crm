@@ -23,7 +23,10 @@ function Dashboard() {
   useEffect(() => {
     getDashboardStats()
       .then(setStats)
-      .catch(() => setError("Unable to load dashboard data. Check your API connection."))
+      .catch((err: any) => {
+        const message = err?.response?.data?.error || err.message || "Unable to load dashboard data. Check your API connection.";
+        setError(message);
+      })
       .finally(() => setLoading(false));
   }, []);
 
