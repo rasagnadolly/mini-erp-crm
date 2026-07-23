@@ -68,7 +68,7 @@ export default function Challans() {
         </div>
       )}
 
-      <div className="panel" style={{ overflow: "hidden" }}>
+      <div className="panel panel-3d" style={{ overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>

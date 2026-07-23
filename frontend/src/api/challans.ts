@@ -12,7 +12,17 @@ export interface Challan {
   id: string;
   challanNumber: string;
   customerId: string;
-  customer?: { id: string; name: string; mobile: string; businessName?: string; address?: string; email?: string };
+  customer?: {
+    id: string;
+    name: string;
+    mobile: string;
+    email?: string;
+    businessName?: string;
+    gstNumber?: string;
+    customerType?: "RETAIL" | "WHOLESALE" | "DISTRIBUTOR";
+    status?: "LEAD" | "ACTIVE" | "INACTIVE";
+    address?: string;
+  };
   totalQuantity: number;
   status: "DRAFT" | "CONFIRMED" | "CANCELLED";
   createdAt: string;

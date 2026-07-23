@@ -36,19 +36,13 @@ export default function CustomerDetail() {
         ← Back to Customers
       </button>
 
-      <div className="panel" style={{ padding: 24, marginBottom: 20 }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
+      <div className="panel panel-3d" style={{ padding: 24, marginBottom: 20 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
           <div>
             <h1 style={{ fontSize: 22 }}>{customer.name}</h1>
             {customer.businessName && <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>{customer.businessName}</p>}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-  <div>
-    <h1 style={{ fontSize: 22 }}>{customer.name}</h1>
-    {customer.businessName && <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>{customer.businessName}</p>}
-  </div>
-  <span className={`pill pill-${customer.status.toLowerCase()}`}>{customer.status}</span>
-</div>
+          <span className={`pill pill-${customer.status.toLowerCase()}`}>{customer.status}</span>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 20 }}>

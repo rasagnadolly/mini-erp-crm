@@ -59,17 +59,15 @@ export default function ChallanDetail() {
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, alignItems: "flex-start" }}>
+    <div className="page-shell">
+      <div className="page-header">
         <div>
-          <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 6 }}>Sales Challan</div>
-          <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.02 }}>CHN-{challan.challanNumber.slice(3)}</div>
-          <div style={{ marginTop: 8, color: "var(--text-secondary)", fontSize: 13 }}>
-            Created on {new Date(challan.createdAt).toLocaleString()} by <span style={{ color: "var(--text-primary)" }}>{challan.createdBy?.name || "Sales User"}</span>
-          </div>
+          <div className="page-subtitle">Sales Challan</div>
+          <div className="page-title">CHN-{challan.challanNumber.slice(3)}</div>
+          <div className="page-meta">Created on {new Date(challan.createdAt).toLocaleString()} by <span>{challan.createdBy?.name || "Sales User"}</span></div>
         </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {challan.status === "DRAFT" && (
+        <div className="page-actions">
+          {challan.status === "DRAFT" ? (
             <>
               <button className="btn-primary" onClick={handleConfirm} disabled={busy}>
                 {busy ? "Confirming..." : "Confirm & Deduct Stock"}
@@ -78,8 +76,7 @@ export default function ChallanDetail() {
                 {busy ? "Cancelling..." : "Cancel Challan"}
               </button>
             </>
-          )}
-          {challan.status !== "DRAFT" && (
+          ) : (
             <button className="btn-ghost" onClick={handleCancel} disabled={busy}>
               {busy ? "Processing..." : "Cancel Challan"}
             </button>
@@ -90,81 +87,92 @@ export default function ChallanDetail() {
         </div>
       </div>
 
-      <div className="panel receipt-card" style={{ padding: 32 }}>
-        <div className="receipt-top" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 24, marginBottom: 28 }}>
+      <div className="panel receipt-card">
+        <div className="receipt-header">
           <div>
-            <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: 0.7 }}>APEX DISTRIBUTION ERP</div>
-            <div style={{ marginTop: 6, color: "var(--text-secondary)", fontSize: 13, lineHeight: 1.7 }}>
-              Wholesale Logistics & Fulfillment Hub<br />GSTIN: 27AAAAA1234A1Z0<br />Tel: +91 11 2345 6789
+            <div className="receipt-brand">APEX DISTRIBUTION ERP</div>
+            <div className="receipt-brand-meta">
+              Wholesale Logistics & Fulfillment Hub
+              <span>GSTIN: 27AAAAA1234A1Z0</span>
+              <span>Tel: +91 11 2345 6789</span>
             </div>
           </div>
-          <div style={{ textAlign: "right", minWidth: 220 }}>
-            <div style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 8 }}>SALES CHALLAN</div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>{challan.challanNumber}</div>
-            <div style={{ marginTop: 6, color: "var(--text-secondary)", fontSize: 13 }}>Date: {new Date(challan.createdAt).toLocaleDateString()}</div>
+          <div className="receipt-identity">
+            <div className="receipt-label">SALES CHALLAN</div>
+            <div className="receipt-number">{challan.challanNumber}</div>
+            <div className="receipt-date">Date: {new Date(challan.createdAt).toLocaleDateString()}</div>
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 24, marginBottom: 28 }}>
-          <div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>BILLED TO (CUSTOMER)</div>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>{challan.customer?.name || "—"}</div>
-            <div style={{ marginTop: 4, fontSize: 13, color: "var(--text-secondary)" }}>{challan.customer?.businessName || ""}</div>
-            {challan.customer?.address && (
-              <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.6 }}>{challan.customer.address}</div>
+        <div className="receipt-sections">
+          <div className="receipt-section">
+            <div className="section-title">Billed To</div>
+            <div className="section-heading">{challan.customer?.name || "—"}</div>
+            {challan.customer?.businessName && <div className="section-subtitle">{challan.customer.businessName}</div>}
+            <div className="customer-pill-row">
+              <span className="pill pill-type">{challan.customer?.customerType || "CUSTOMER"}</span>
+              {challan.customer?.status && <span className={`pill pill-${challan.customer.status.toLowerCase()}`}>{challan.customer.status}</span>}
+            </div>
+            {challan.customer?.gstNumber && (
+              <div className="section-text" style={{ marginTop: 10 }}>
+                GSTIN: {challan.customer.gstNumber}
+              </div>
             )}
-            <div style={{ marginTop: 12, fontSize: 13, color: "var(--text-secondary)" }}>
-              Mobile: {challan.customer?.mobile || "—"}<br />
-              Email: {challan.customer?.email || "—"}
-            </div>
+            {challan.customer?.address && <div className="section-text">{challan.customer.address}</div>}
+            <div className="section-text">Mobile: {challan.customer?.mobile || "—"}</div>
+            <div className="section-text">Email: {challan.customer?.email || "—"}</div>
           </div>
-          <div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>CHALLAN METADATA</div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, marginBottom: 10 }}>
-              <span>Status:</span><strong>{challan.status}</strong>
+
+          <div className="receipt-section receipt-meta">
+            <div className="section-title">Challan Metadata</div>
+            <div className="meta-row">
+              <span>Status</span>
+              <strong>{challan.status}</strong>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, marginBottom: 10 }}>
-              <span>Created By:</span><strong>{challan.createdBy?.name || "Sales User"}</strong>
+            <div className="meta-row">
+              <span>Created By</span>
+              <strong>{challan.createdBy?.name || "Sales User"}</strong>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-              <span>Total Qty:</span><strong>{challan.totalQuantity} units</strong>
+            <div className="meta-row">
+              <span>Total Qty</span>
+              <strong>{challan.totalQuantity} units</strong>
             </div>
           </div>
         </div>
 
-        <div style={{ width: "100%", overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0 10px", fontSize: 14 }}>
+        <div className="receipt-table-wrap">
+          <table className="receipt-table">
             <thead>
-              <tr style={{ textAlign: "left", color: "var(--text-secondary)", fontSize: 12, textTransform: "uppercase" }}>
-                <th style={{ padding: "14px 16px" }}>#</th>
-                <th style={{ padding: "14px 16px" }}>Product Description</th>
-                <th style={{ padding: "14px 16px" }}>SKU</th>
-                <th style={{ padding: "14px 16px", textAlign: "right" }}>Unit Price</th>
-                <th style={{ padding: "14px 16px", textAlign: "right" }}>Qty</th>
-                <th style={{ padding: "14px 16px", textAlign: "right" }}>Subtotal</th>
+              <tr>
+                <th>#</th>
+                <th>Product Description</th>
+                <th>SKU</th>
+                <th className="text-right">Unit Price</th>
+                <th className="text-right">Qty</th>
+                <th className="text-right">Subtotal</th>
               </tr>
             </thead>
             <tbody>
               {challan.items.map((item, index) => (
-                <tr key={item.id} style={{ background: "var(--bg-elevated)", borderRadius: 14 }}>
-                  <td style={{ padding: "18px 16px", fontWeight: 600 }}>{index + 1}</td>
-                  <td style={{ padding: "18px 16px" }}>{item.productNameSnapshot}</td>
-                  <td style={{ padding: "18px 16px" }} className="mono">{item.productId}</td>
-                  <td style={{ padding: "18px 16px", textAlign: "right" }} className="mono">₹{Number(item.unitPriceSnapshot).toFixed(2)}</td>
-                  <td style={{ padding: "18px 16px", textAlign: "right" }} className="mono">{item.quantity}</td>
-                  <td style={{ padding: "18px 16px", textAlign: "right" }} className="mono">₹{(Number(item.unitPriceSnapshot) * item.quantity).toFixed(2)}</td>
+                <tr key={item.id}>
+                  <td>{index + 1}</td>
+                  <td>{item.productNameSnapshot}</td>
+                  <td className="mono">{item.productId}</td>
+                  <td className="mono text-right">₹{Number(item.unitPriceSnapshot).toFixed(2)}</td>
+                  <td className="text-right">{item.quantity}</td>
+                  <td className="mono text-right">₹{(Number(item.unitPriceSnapshot) * item.quantity).toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, flexWrap: "wrap", gap: 12 }}>
-          <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>Note: This is a computer-generated Sales Challan. Product prices are snapshot at time of issuance.</div>
-          <div style={{ minWidth: 240, textAlign: "right" }}>
-            <div style={{ color: "var(--text-secondary)", fontSize: 13 }}>Total Quantity</div>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>{challan.totalQuantity} Units</div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "var(--accent-blue)" }}>Grand Total: ₹{totalAmount.toFixed(2)}</div>
+        <div className="receipt-footer">
+          <div className="receipt-note">Note: This is a computer-generated Sales Challan. Stock deducted upon confirmation.</div>
+          <div className="receipt-totals">
+            <div>Total Quantity</div>
+            <div className="total-value">{challan.totalQuantity} Units</div>
+            <div className="grand-total">Grand Total: ₹{totalAmount.toFixed(2)}</div>
           </div>
         </div>
       </div>

@@ -30,22 +30,26 @@ function Dashboard() {
   });
 
   return (
-    <div>
-      <h1 style={{ fontSize: 24, marginBottom: 4 }}>Welcome back, {user?.name}</h1>
-      <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 28 }}>{today}</p>
+    <div className="page-shell">
+      <div className="page-header">
+        <div>
+          <h1 style={{ fontSize: 24, marginBottom: 4 }}>Welcome back, {user?.name}</h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: 14, marginTop: 6 }}>{today}</p>
+        </div>
+      </div>
 
       {loading && <p style={{ color: "var(--text-secondary)" }}>Loading dashboard...</p>}
 
       {stats && (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 28 }}>
+          <div className="dashboard-grid">
             <StatCard label="Total Customers" value={stats.totalCustomers} accent="blue" />
             <StatCard label="Total Products" value={stats.totalProducts} accent="violet" />
             <StatCard label="Low Stock Alerts" value={stats.lowStockCount} accent="warning" />
             <StatCard label="Draft Challans" value={stats.draftChallans} accent="default" />
           </div>
 
-          <div className="panel" style={{ padding: 24 }}>
+          <div className="panel panel-3d recent-card" style={{ padding: 24 }}>
             <h3 style={{ fontSize: 16, marginBottom: 16 }}>Recent Challans</h3>
             {stats.recentChallans.length === 0 && (
               <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>No challans yet.</p>
@@ -84,7 +88,7 @@ function StatCard({ label, value, accent }: { label: string; value: number; acce
   }[accent];
 
   return (
-    <div className="panel-elevated" style={{ padding: 20 }}>
+    <div className="panel-elevated stat-card">
       <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>{label}</div>
       <div style={{ fontSize: 28, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif", color: accentColor }}>
         {value}

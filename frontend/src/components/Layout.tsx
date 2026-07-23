@@ -18,18 +18,11 @@ export default function Layout() {
   }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "var(--bg-base)" }}>
-      <aside style={{
-        width: 240, background: "var(--bg-panel)", borderRight: "1px solid var(--border)",
-        display: "flex", flexDirection: "column", padding: "20px 16px",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 32, padding: "0 8px" }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8, background: "var(--accent-gradient)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 14,
-          }}>M</div>
-          <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600, fontSize: 15 }}>Mini ERP</span>
+    <div className="app-shell">
+      <aside className="app-sidebar">
+        <div className="sidebar-brand">
+          <div className="sidebar-icon">A</div>
+          <span className="sidebar-title">ApexERP</span>
         </div>
 
         <nav style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
@@ -62,7 +55,7 @@ export default function Layout() {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 32, overflowY: "auto" }}>
+      <main className="app-main">
         <Outlet />
       </main>
     </div>

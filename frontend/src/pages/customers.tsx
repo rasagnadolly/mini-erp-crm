@@ -28,7 +28,7 @@ export default function Customers() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+      <div className="page-header" style={{ marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: 24, marginBottom: 4 }}>Customers</h1>
           <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>Manage leads and active accounts</p>
@@ -44,7 +44,7 @@ export default function Customers() {
         style={{ maxWidth: 360, marginBottom: 20 }}
       />
 
-      <div className="panel" style={{ overflow: "hidden" }}>
+      <div className="panel panel-3d" style={{ overflow: "hidden" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead>
             <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>
