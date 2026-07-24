@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { listProducts, createProduct, stockMovement, Product } from "../api/products";
+import { listProducts, createProduct, updateProduct, stockMovement, Product } from "../api/products";
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -9,7 +9,7 @@ export default function Products() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [stockModalProduct, setStockModalProduct] = useState<Product | null>(null);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
-  
+
   async function load() {
     setLoading(true);
     const res = await listProducts(search, lowStockOnly);
@@ -79,10 +79,10 @@ export default function Products() {
                       {p.currentStock} {isLow && "· LOW"}
                     </span>
                   </td>
-                 <td style={{ padding: "14px 16px", textAlign: "right" }}>
-  <button className="btn-ghost" style={{ marginRight: 8 }} onClick={() => setEditProduct(p)}>Edit</button>
-  <button className="btn-ghost" onClick={() => setStockModalProduct(p)}>Adjust Stock</button>
-</td>
+                  <td style={{ padding: "14px 16px", textAlign: "right" }}>
+                    <button className="btn-ghost" style={{ marginRight: 8 }} onClick={() => setEditProduct(p)}>Edit</button>
+                    <button className="btn-ghost" onClick={() => setStockModalProduct(p)}>Adjust Stock</button>
+                  </td>
                 </tr>
               );
             })}
@@ -101,13 +101,14 @@ export default function Products() {
           onDone={() => { setStockModalProduct(null); load(); }}
         />
       )}
+
       {editProduct && (
-  <EditProductModal
-    product={editProduct}
-    onClose={() => setEditProduct(null)}
-    onSaved={() => { setEditProduct(null); load(); }}
-  />
-)}
+        <EditProductModal
+          product={editProduct}
+          onClose={() => setEditProduct(null)}
+          onSaved={() => { setEditProduct(null); load(); }}
+        />
+      )}
     </div>
   );
 }
@@ -116,7 +117,6 @@ function AddProductModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [form, setForm] = useState({ name: "", sku: "", category: "", unitPrice: "", currentStock: "0", minStock: "0", location: "" });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [editProduct, setEditProduct] = useState<Product | null>(null);
 
   function set(key: string, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -270,12 +270,17 @@ function StockMovementModal({ product, onClose, onDone }: { product: Product; on
   );
 }
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <label style={{ fontSize: 12, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>{children}</label>;
-}
-
 function EditProductModal({ product, onClose, onSaved }: { product: Product; onClose: () => void; onSaved: () => void }) {
-  const [form, setForm] = useState({ name: product.name || "", sku: product.sku || "", category: product.category || "", unitPrice: String(product.unitPrice || ""), currentStock: String(product.currentStock || 0), minStock: String(product.minStock || 0), location: product.location || "" });
+  const [form, setForm] = useState({
+    name: product.name || "",
+    sku: product.sku || "",
+    category: product.category || "",
+    unitPrice: String(product.unitPrice || ""),
+    currentStock: String(product.currentStock || 0),
+    minStock: String(product.minStock || 0),
+    location: product.location || "",
+  });
+  const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   function set(key: string, value: string) {
@@ -284,11 +289,25 @@ function EditProductModal({ product, onClose, onSaved }: { product: Product; onC
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+    if (!form.name || !form.sku || !form.unitPrice) {
+      setError("Name, SKU, and price are required");
+      return;
+    }
     setSaving(true);
     try {
-      // Attempt to save — repository currently has no update endpoint, so invoke onSaved to refresh list.
-      // If an update API exists, replace this with the appropriate call.
+      await updateProduct(product.id, {
+        name: form.name,
+        sku: form.sku,
+        category: form.category,
+        unitPrice: parseFloat(form.unitPrice),
+        currentStock: parseInt(form.currentStock) || 0,
+        minStock: parseInt(form.minStock) || 0,
+        location: form.location,
+      });
       onSaved();
+    } catch (err: any) {
+      setError(err?.response?.data?.error || "Failed to update product — SKU may already be in use");
     } finally {
       setSaving(false);
     }
@@ -304,6 +323,9 @@ function EditProductModal({ product, onClose, onSaved }: { product: Product; onC
 
         <FieldLabel>SKU</FieldLabel>
         <input className="input-field" value={form.sku} onChange={(e) => set("sku", e.target.value)} style={{ marginBottom: 14 }} />
+
+        <FieldLabel>Category</FieldLabel>
+        <input className="input-field" value={form.category} onChange={(e) => set("category", e.target.value)} style={{ marginBottom: 14 }} />
 
         <div style={{ display: "flex", gap: 10 }}>
           <div style={{ flex: 1 }}>
@@ -327,6 +349,8 @@ function EditProductModal({ product, onClose, onSaved }: { product: Product; onC
           </div>
         </div>
 
+        {error && <p style={{ color: "var(--danger)", fontSize: 13, marginBottom: 14 }}>{error}</p>}
+
         <div style={{ display: "flex", gap: 10 }}>
           <button type="button" className="btn-ghost" style={{ flex: 1 }} onClick={onClose}>Cancel</button>
           <button type="submit" className="btn-primary" style={{ flex: 1 }} disabled={saving}>{saving ? "Saving..." : "Save Changes"}</button>
@@ -334,4 +358,8 @@ function EditProductModal({ product, onClose, onSaved }: { product: Product; onC
       </form>
     </div>
   );
+}
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <label style={{ fontSize: 12, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>{children}</label>;
 }
